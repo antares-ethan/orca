@@ -21,8 +21,10 @@ import {
 } from '../../../shared/execution-host/execution-host'
 
 let offline = false
-// While on from a rollout: whether Stage 2 still moves for this install. Stage 2 only narrows during
-// a run, so once this says no, offline latches off for the run (fails safe, never back on).
+// While on from a rollout: whether Stage 2 still moves for this install. Stage 2 can widen once
+// mid-run (a download confirms a policy-decided Stage 2), so the latch is sticky: the first no turns
+// offline off for the rest of the run, and nothing turns it back on. That keeps offline from
+// switching on mid-run (fails safe).
 let stillAllowed: (() => boolean) | null = null
 let projectRoots: (() => readonly string[]) | null = null
 let cachedRoots: { at: number; keys: readonly string[] } | null = null

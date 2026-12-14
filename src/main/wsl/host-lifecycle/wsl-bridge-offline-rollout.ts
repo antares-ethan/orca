@@ -35,7 +35,8 @@ export function noteWslBridgeOfflineAtLaunch(rollout: { qa: boolean } | { percen
  * Once the store has loaded: inside the rollout by the Stage 2 bucket, inside Stage 2, and only
  * where Stage 2 can actually move (`autoMoveEnabled`: the orchestrator runs here, the WSL hosts
  * setting is on, automatic moves aren't turned off). Decided once: a later store load can't
- * re-decide. If Stage 2 narrows past this install mid-run, offline turns off with it.
+ * re-decide. If Stage 2 narrows past this install mid-run, offline turns off with it and stays
+ * off, even if Stage 2 later widens back.
  */
 export function resolveWslBridgeOfflineForInstall(
   installId: string | undefined,
@@ -49,7 +50,8 @@ export function resolveWslBridgeOfflineForInstall(
   const bucket = wslMoveAutoMoveBucket(installId)
   noteWslBridgeOffline(
     autoMoveEnabled && wslMoveAutoMovesBridgeProjects(percent, bucket),
-    // Inside Stage 2 now and on every later use: it only narrows, so offline latches off with it.
+    // Inside Stage 2 now and on every later use. Stage 2 can still widen once (a download confirms
+    // a policy-decided Stage 2); the sticky latch is what keeps offline from switching on mid-run.
     () => wslMoveAutoMovesBucket(bucket)
   )
 }
